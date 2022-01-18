@@ -1,0 +1,17 @@
+variable "AWS_REGION" {
+  type    = string
+  default = "eu-west-3"
+}
+
+variable "AMI" {
+  type    = string
+  default = "ami-0437c35e3a539dd86"
+}
+variable "PATH_TO_PRIVATE_KEY" {
+  default = ""
+}
+
+variable "PATH_TO_PUBLIC_KEY" {
+  default = "../../keys/acrut-key.pub"
+}
+
