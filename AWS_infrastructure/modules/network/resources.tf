@@ -23,7 +23,7 @@ resource "aws_security_group" "acrut_sg" {
       from_port        = 22
       to_port          = 22
       protocol         = "tcp"
-      cidr_blocks      = ["79.112.121.184/32"]
+      cidr_blocks      = ["0.0.0.0/0"]
       ipv6_cidr_blocks = ["::/0"]
       prefix_list_ids  = null
       security_groups  = null
@@ -66,12 +66,11 @@ resource "aws_internet_gateway" "acrut_igw" {
 }
 
 # EIP - the EC2 instance will always have the same public IP even when stopping or terminating the instance
-resource "aws_eip" "acrut_eip" {
+resource "aws_eip" "acrut_eip_nat" {
   #   instance = var.instance_id
   vpc = true
-
   tags = {
-    Name    = "acrut-eip-lz"
+    Name    = "acrut-eip-nat-lz"
     Env     = "dev"
     Owner   = "andreea.crut@endava.com"
     Project = "INTTP004"
@@ -80,18 +79,17 @@ resource "aws_eip" "acrut_eip" {
 
 # instances in a private subnet can connect to services outside their VPC but external services cannot instantiate a connection with those instances
 resource "aws_nat_gateway" "acrut_nat_gw" {
-  allocation_id = aws_eip.acrut_eip.id
+  allocation_id = aws_eip.acrut_eip_nat.id
   subnet_id     = aws_subnet.acrut_public_subnet.id
-  depends_on = [
-    aws_internet_gateway.acrut_igw
-  ]
+  #   depends_on = [
+  #     aws_internet_gateway.acrut_igw
+  #   ]
   tags = {
     Name    = "acrut-nat-gw-lz"
     Env     = "dev"
     Owner   = "andreea.crut@endava.com"
     Project = "INTTP004"
   }
-
 }
 
 # Subnets
@@ -138,6 +136,29 @@ resource "aws_default_route_table" "acrut_df_rt" {
   }
 }
 
+resource "aws_route_table_association" "acrut_df_rt_asoc" {
+  subnet_id      = aws_subnet.acrut_public_subnet.id
+  route_table_id = aws_default_route_table.acrut_df_rt.id
+}
 
 
+resource "aws_route_table" "acrut_rt_nat" {
+  vpc_id = aws_vpc.acrut_vpc.id
+  # below - all traffic that is not internal is routed over the internet
+  route {
+    cidr_block = "0.0.0.0/0" # all ip addresses
+    gateway_id = aws_nat_gateway.acrut_nat_gw.id
+  }
 
+  tags = {
+    Name    = "acrut-rt-nat-lz"
+    Env     = "dev"
+    Owner   = "andreea.crut@endava.com"
+    Project = "INTTP004"
+  }
+}
+
+resource "aws_route_table_association" "acrut_rt_nat_asoc" {
+  subnet_id      = aws_subnet.acrut_private_subnet.id
+  route_table_id = aws_route_table.acrut_rt_nat.id
+}

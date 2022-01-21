@@ -12,6 +12,6 @@ variable "PATH_TO_PRIVATE_KEY" {
 }
 
 variable "PATH_TO_PUBLIC_KEY" {
-  default = "../../keys/acrut-key.pub"
+  default = "../../keys/acrut-key-lz.pub"
 }
 

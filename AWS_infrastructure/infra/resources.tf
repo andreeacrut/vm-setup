@@ -13,8 +13,8 @@ provider "aws" {
 
 terraform {
   backend "s3" {
-    bucket  = "acrut-bucket-lz"
-    key     = "acrut-terraform/terraform.tfstate"
+    bucket  = "isdint004-learning-zone"
+    key     = "acrut/terraform.tfstate"
     region  = "eu-west-3"
     encrypt = true
     # dynamodb_table = "acrut-terraform-locks"
@@ -26,48 +26,9 @@ module "network" {
   instance_id = aws_instance.acrut_instance.id
 }
 
-resource "aws_s3_bucket" "acrut_vm_setup_bucket" {
-  bucket = "acrut-bucket-lz"
-  # Enable versioning so we can see the full revision history of our
-  # state files
-  versioning {
-    enabled = true
-  }
-  # Enable server-side encryption by default
-  server_side_encryption_configuration {
-    rule {
-      apply_server_side_encryption_by_default {
-        sse_algorithm = "AES256"
-      }
-    }
-  }
-
-  tags = {
-    Name    = "acrut-bucket-lz"
-    Env     = "dev"
-    Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
-  }
-}
-
-# resource "aws_dynamodb_table" "acrut_terraform_locks" {
-#   name     = "acrut-terraform-locks"
-#   hash_key = "LockID"
-#   attribute {
-#     name = "LockID"
-#     type = "S"
-#   }
-
-#   tags = {
-#     env     = "dev"
-#     owner   = "andreea.crut@endava.com"
-#     project = "INTTP004"
-#   }
-# }
-
 # Key pair
 resource "aws_key_pair" "acrut_key" {
-  key_name   = "acrut-key"
+  key_name   = "acrut-key-lz"
   public_key = file("${var.PATH_TO_PUBLIC_KEY}")
 
   tags = {
@@ -86,7 +47,7 @@ resource "aws_instance" "acrut_instance" {
   vpc_security_group_ids = [module.network.security_group_id]
   # the VPC subnet
   subnet_id                   = module.network.private_subnet_id
-  associate_public_ip_address = true
+#   associate_public_ip_address = true
   tags = {
     Name    = "acrut-instance-lz"
     Env     = "dev"
@@ -94,3 +55,29 @@ resource "aws_instance" "acrut_instance" {
     Project = "INTTP004"
   }
 }
+
+resource "aws_instance" "acrut_bastion" {
+  ami           = var.AMI
+  instance_type = "t3.small"
+  # the public SSH key
+  key_name = aws_key_pair.acrut_key.key_name
+  # the security group
+  vpc_security_group_ids = [module.network.security_group_id]
+  # the VPC subnet
+  subnet_id                   = module.network.public_subnet_id
+  associate_public_ip_address = true
+  tags = {
+    Name    = "acrut-bastion-lz"
+    Env     = "dev"
+    Owner   = "andreea.crut@endava.com"
+    Project = "INTTP004"
+  }
+}
+
+# resource "aws_route53_record" "example" {
+#   allow_overwrite = true
+#   name            = "dev.andreea-crut.lz.am-isd.com"
+#   type            = "A"
+#   zone_id         = "Z02440561TMMSKM7QMYOT"
+#   records         = [aws_instance.acrut_instance.public_ip]
+# }
