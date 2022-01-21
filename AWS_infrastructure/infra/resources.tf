@@ -46,8 +46,8 @@ resource "aws_instance" "acrut_instance" {
   # the security group
   vpc_security_group_ids = [module.network.security_group_id]
   # the VPC subnet
-  subnet_id                   = module.network.private_subnet_id
-#   associate_public_ip_address = true
+  subnet_id = module.network.public_subnet_id
+  # associate_public_ip_address = true
   tags = {
     Name    = "acrut-instance-lz"
     Env     = "dev"
@@ -56,28 +56,29 @@ resource "aws_instance" "acrut_instance" {
   }
 }
 
-resource "aws_instance" "acrut_bastion" {
-  ami           = var.AMI
-  instance_type = "t3.small"
-  # the public SSH key
-  key_name = aws_key_pair.acrut_key.key_name
-  # the security group
-  vpc_security_group_ids = [module.network.security_group_id]
-  # the VPC subnet
-  subnet_id                   = module.network.public_subnet_id
-  associate_public_ip_address = true
-  tags = {
-    Name    = "acrut-bastion-lz"
-    Env     = "dev"
-    Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
-  }
-}
-
-# resource "aws_route53_record" "example" {
-#   allow_overwrite = true
-#   name            = "dev.andreea-crut.lz.am-isd.com"
-#   type            = "A"
-#   zone_id         = "Z02440561TMMSKM7QMYOT"
-#   records         = [aws_instance.acrut_instance.public_ip]
+# resource "aws_instance" "acrut_bastion" {
+#   ami           = var.AMI
+#   instance_type = "t3.small"
+#   # the public SSH key
+#   key_name = aws_key_pair.acrut_key.key_name
+#   # the security group
+#   vpc_security_group_ids = [module.network.security_group_id]
+#   # the VPC subnet
+#   subnet_id                   = module.network.public_subnet_id
+#   associate_public_ip_address = true
+#   tags = {
+#     Name    = "acrut-bastion-lz"
+#     Env     = "dev"
+#     Owner   = "andreea.crut@endava.com"
+#     Project = "INTTP004"
+#   }
 # }
+
+resource "aws_route53_record" "acrut_route53_record" {
+  allow_overwrite = true
+  name            = "dev.andreea.crut.lz.am-isd.com"
+  type            = "A"
+  zone_id         = var.route53_hosted_zone_id
+  ttl             = "300"
+  records         = [module.network.eip_public_ip]
+}

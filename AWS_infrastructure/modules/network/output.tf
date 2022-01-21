@@ -17,3 +17,8 @@ output "security_group_id" {
   value       = aws_security_group.acrut_sg.id
   description = "ID of the security group"
 }
+
+output "eip_public_ip"{
+    value = aws_eip.acrut_eip_nat.public_ip
+    description = "Public IP of the Elastic EIP"
+}

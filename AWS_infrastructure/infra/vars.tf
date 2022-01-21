@@ -15,3 +15,6 @@ variable "PATH_TO_PUBLIC_KEY" {
   default = "../../keys/acrut-key-lz.pub"
 }
 
+variable "route53_hosted_zone_id"{
+    default="Z02440561TMMSKM7QMYOT"
+}
