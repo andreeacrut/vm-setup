@@ -28,5 +28,8 @@ override.tf.json
 .terraformrc
 terraform.rc
 
-keys
+AWS_keys
+Azure_keys
 notes
+
+.terraform
