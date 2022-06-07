@@ -74,11 +74,13 @@ resource "aws_instance" "acrut_instance" {
 #   }
 # }
 
-resource "aws_route53_record" "acrut_route53_record" {
-  allow_overwrite = true
-  name            = "dev.andreea.crut.lz.am-isd.com"
-  type            = "A"
-  zone_id         = var.route53_hosted_zone_id
-  ttl             = "300"
-  records         = [module.network.eip_public_ip]
-}
+
+# Create it manually for the moment
+# resource "aws_route53_record" "acrut_route53_record" {
+#   allow_overwrite = true
+#   name            = "dev.andreea.crut.lz.am-isd.com"
+#   type            = "A"
+#   zone_id         = var.route53_hosted_zone_id
+#   ttl             = "300"
+#   records         = [module.network.eip_public_ip]
+# }

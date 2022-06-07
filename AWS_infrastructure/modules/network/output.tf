@@ -3,10 +3,10 @@ output "public_subnet_id" {
   description = "ID of the public subnet"
 }
 
-output "private_subnet_id" {
-  value       = aws_subnet.acrut_private_subnet.id
-  description = "ID of the private subnet for availability zone 1"
-}
+# output "private_subnet_id" {
+#   value       = aws_subnet.acrut_private_subnet.id
+#   description = "ID of the private subnet for availability zone 1"
+# }
 
 output "vpc_id" {
   value       = aws_vpc.acrut_vpc.id

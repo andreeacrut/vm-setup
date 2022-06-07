@@ -1,0 +1,10 @@
+- hosts: dev
+  vars:
+    ansible_user: ansible
+    ansible_ssh_private_key_file: ../Ansible_keys/ansible
+    ansible_host_key_checking: False
+    tasks: 
+
+
+
+# ansible-playbook -i ./inventories/dev/hosts.ini playbook.yaml --ask-vault-pass --check

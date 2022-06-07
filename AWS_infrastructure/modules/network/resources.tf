@@ -23,7 +23,7 @@ resource "aws_security_group" "acrut_sg" {
       from_port        = 22
       to_port          = 22
       protocol         = "tcp"
-      cidr_blocks      = ["79.112.121.184/32"]
+      cidr_blocks      = ["79.112.33.37/32"]
       ipv6_cidr_blocks = null
       prefix_list_ids  = null
       security_groups  = null
@@ -128,18 +128,19 @@ resource "aws_subnet" "acrut_public_subnet" {
   }
 }
 
-resource "aws_subnet" "acrut_private_subnet" {
-  vpc_id                  = aws_vpc.acrut_vpc.id
-  cidr_block              = "10.30.3.0/24"
-  map_public_ip_on_launch = false
+# Temporary commenting as it is not needed
+# resource "aws_subnet" "acrut_private_subnet" {
+#   vpc_id                  = aws_vpc.acrut_vpc.id
+#   cidr_block              = "10.30.3.0/24"
+#   map_public_ip_on_launch = false
 
-  tags = {
-    Name    = "acrut-private-subnet-lz"
-    Env     = "dev"
-    Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
-  }
-}
+#   tags = {
+#     Name    = "acrut-private-subnet-lz"
+#     Env     = "dev"
+#     Owner   = "andreea.crut@endava.com"
+#     Project = "INTTP004"
+#   }
+# }
 
 resource "aws_default_route_table" "acrut_df_rt" {
   default_route_table_id = aws_vpc.acrut_vpc.default_route_table_id
