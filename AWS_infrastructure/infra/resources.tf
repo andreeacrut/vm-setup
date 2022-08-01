@@ -17,7 +17,6 @@ terraform {
     key     = "acrut/terraform.tfstate"
     region  = "eu-west-3"
     encrypt = true
-    # dynamodb_table = "acrut-terraform-locks"
   }
 }
 
@@ -26,23 +25,23 @@ module "network" {
   instance_id = aws_instance.acrut_instance.id
 }
 
-# Key pair
-resource "aws_key_pair" "acrut_key" {
-  key_name   = "acrut-key-lz"
-  public_key = file("${var.PATH_TO_PUBLIC_KEY}")
+# # Key pair
+# resource "aws_key_pair" "acrut_key" {
+#   key_name   = "acrut-key-lz"
+#   public_key = file("${var.PATH_TO_PUBLIC_KEY}")
 
-  tags = {
-    Env     = "dev"
-    Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
-  }
-}
+#   tags = {
+#     Env     = "dev"
+#     Owner   = "andreea.crut@endava.com"
+#     Project = "INTTP004"
+#   }
+# }
 
 resource "aws_instance" "acrut_instance" {
   ami           = var.AMI
   instance_type = "t3.small"
   # the public SSH key
-  key_name = aws_key_pair.acrut_key.key_name
+  key_name = "acrut-key-lz"
   # the security group
   vpc_security_group_ids = [module.network.security_group_id]
   # the VPC subnet

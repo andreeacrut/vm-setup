@@ -11,6 +11,10 @@ resource "aws_vpc" "acrut_vpc" {
   }
 }
 
+data "http" "localhost_ip" {
+  url = "http://ipv4.icanhazip.com"
+}
+
 # Security group
 resource "aws_security_group" "acrut_sg" {
   name        = "acrut-sg-lz"
@@ -23,7 +27,7 @@ resource "aws_security_group" "acrut_sg" {
       from_port        = 22
       to_port          = 22
       protocol         = "tcp"
-      cidr_blocks      = ["79.112.33.37/32"]
+      cidr_blocks      = ["${chomp(data.http.localhost_ip.body)}/32"]
       ipv6_cidr_blocks = null
       prefix_list_ids  = null
       security_groups  = null
