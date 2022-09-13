@@ -1,0 +1,7 @@
+galaxy_info:
+  author: Andreea Diana Crut <andreea.crut@endava.com>
+  description: Ansible role for installing Docker
+  license: internal
+  min_ansible_version: 2.12
+
+dependencies: []

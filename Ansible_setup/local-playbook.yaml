@@ -1,0 +1,8 @@
+- hosts: dev-instance
+  become: yes
+  vars:
+  roles:
+    - docker-setup
+
+
+# ansible-playbook -i inventories/dev/hosts.ini playbook.yaml --ask-vault-pass --check
