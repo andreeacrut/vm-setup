@@ -4,10 +4,8 @@ resource "aws_vpc" "acrut_vpc" {
   enable_dns_hostnames = true
   enable_dns_support   = true
   tags = {
-    Name    = "acrut-vpc-lz"
-    Env     = "dev"
+    Name    = "acrut-vpc"
     Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
   }
 }
 
@@ -15,67 +13,58 @@ data "http" "localhost_ip" {
   url = "http://ipv4.icanhazip.com"
 }
 
-# Security group
-resource "aws_security_group" "acrut_sg" {
-  name        = "acrut-sg-lz"
-  description = "Allow traffic"
+# Security groups
+resource "aws_security_group" "acrut_sg_public" {
+  name        = "acrut-sg-public"
+  description = "Allow SSH traffic to master node"
   vpc_id      = aws_vpc.acrut_vpc.id
 
-  ingress = [
-    {
+  ingress {
       description      = "SSH inbound"
       from_port        = 22
       to_port          = 22
       protocol         = "tcp"
       cidr_blocks      = ["${chomp(data.http.localhost_ip.body)}/32"]
-      ipv6_cidr_blocks = null
-      prefix_list_ids  = null
-      security_groups  = null
-      self             = null
-    },
-    {
-      description      = "HTTP"
-      from_port        = 80
-      to_port          = 80
-      protocol         = "tcp"
-      cidr_blocks      = ["0.0.0.0/0"]
-      ipv6_cidr_blocks = null
-      prefix_list_ids  = null
-      security_groups  = null
-      self             = null
-    },
-    {
-      description      = "HTTPS"
-      from_port        = 443
-      to_port          = 443
-      protocol         = "tcp"
-      cidr_blocks      = ["0.0.0.0/0"]
-      ipv6_cidr_blocks = null
-      prefix_list_ids  = null
-      security_groups  = null
-      self             = null
-    }
-  ]
+  }
 
-  egress = [
-    {
+  egress {
       description      = ""
       from_port        = 0
       to_port          = 0
       protocol         = "-1"
       cidr_blocks      = ["0.0.0.0/0"]
-      ipv6_cidr_blocks = null
-      prefix_list_ids  = null
-      security_groups  = null
-      self             = null
-    }
-  ]
+  }
 
   tags = {
-    Name    = "acrut-sg-lz"
-    Env     = "dev"
+    Name    = "acrut-sg-public"
     Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
+  }
+}
+
+resource "aws_security_group" "acrut_sg_private" {
+  name        = "acrut-sg-private"
+  description = "Allow SSH traffic from master node to worker"
+  vpc_id      = aws_vpc.acrut_vpc.id
+
+  ingress {
+      description      = "SSH inbound"
+      from_port        = 22
+      to_port          = 22
+      protocol         = "tcp"
+      cidr_blocks      = [aws_subnet.acrut_public_subnet.cidr_block]
+  }
+
+  egress {
+      description      = ""
+      from_port        = 0
+      to_port          = 0
+      protocol         = "-1"
+      cidr_blocks      = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name    = "acrut-sg"
+    Owner   = "andreea.crut@endava.com"
   }
 }
 
@@ -84,22 +73,18 @@ resource "aws_internet_gateway" "acrut_igw" {
   vpc_id = aws_vpc.acrut_vpc.id
 
   tags = {
-    Name    = "acrut-igw-lz"
-    Env     = "dev"
+    Name    = "acrut-igw"
     Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
   }
 }
 
 # EIP - the EC2 instance will always have the same public IP even when stopping or terminating the instance
-resource "aws_eip" "acrut_eip_nat" {
+resource "aws_eip" "acrut_eip" {
   instance = var.instance_id
   vpc      = true
   tags = {
-    Name    = "acrut-eip-nat-lz"
-    Env     = "dev"
+    Name    = "acrut-eip"
     Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
   }
 }
 
@@ -111,10 +96,8 @@ resource "aws_eip" "acrut_eip_nat" {
 #   #     aws_internet_gateway.acrut_igw
 #   #   ]
 #   tags = {
-#     Name    = "acrut-nat-gw-lz"
-#     Env     = "dev"
+#     Name    = "acrut-nat-gw"
 #     Owner   = "andreea.crut@endava.com"
-#     Project = "INTTP004"
 #   }
 # }
 
@@ -125,26 +108,21 @@ resource "aws_subnet" "acrut_public_subnet" {
   map_public_ip_on_launch = "true"
 
   tags = {
-    Name    = "acrut-public-subnet-lz"
-    Env     = "dev"
+    Name    = "acrut-public-subnet"
     Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
   }
 }
 
-# Temporary commenting as it is not needed
-# resource "aws_subnet" "acrut_private_subnet" {
-#   vpc_id                  = aws_vpc.acrut_vpc.id
-#   cidr_block              = "10.30.3.0/24"
-#   map_public_ip_on_launch = false
+resource "aws_subnet" "acrut_private_subnet" {
+  vpc_id                  = aws_vpc.acrut_vpc.id
+  cidr_block              = "10.30.2.0/24"
+  map_public_ip_on_launch = false
 
-#   tags = {
-#     Name    = "acrut-private-subnet-lz"
-#     Env     = "dev"
-#     Owner   = "andreea.crut@endava.com"
-#     Project = "INTTP004"
-#   }
-# }
+  tags = {
+    Name    = "acrut-private-subnet"
+    Owner   = "andreea.crut@endava.com"
+  }
+}
 
 resource "aws_default_route_table" "acrut_df_rt" {
   default_route_table_id = aws_vpc.acrut_vpc.default_route_table_id
@@ -156,10 +134,8 @@ resource "aws_default_route_table" "acrut_df_rt" {
   }
 
   tags = {
-    Name    = "acrut-df-rt-lz"
-    Env     = "dev"
+    Name    = "acrut-df-rt"
     Owner   = "andreea.crut@endava.com"
-    Project = "INTTP004"
   }
 }
 
